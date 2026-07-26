@@ -40,10 +40,10 @@ const renderIngredient = (ing: Ingredient) => {
   let displayUnit = ing.unit;
   
   if (ing.quantity > 1) {
-    const pluralize = ["cup", "tbsp", "tsp", "piece", "sprig", "clove", "leaf", "handful", "inch"];
+    const pluralize = ["cup", "tbsp", "tsp", "piece", "sprig", "clove", "leaf", "handful", "inch", "bunch"];
     if (pluralize.includes(ing.unit)) {
       if (ing.unit === "leaf") displayUnit = "leaves";
-      else if (ing.unit === "inch") displayUnit = "inches";
+      else if (ing.unit === "inch" || ing.unit === "bunch") displayUnit += "es";
       else displayUnit += "s";
     }
   }
