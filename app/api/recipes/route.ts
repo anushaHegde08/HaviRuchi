@@ -213,8 +213,9 @@ export async function GET(req: Request) {
           "Hashi",
           "Sambar",
           "Saaru",
+          "Appe Huli",
         ];
-        const SIDES_SUBCATS = ["Chatni", "Palya", "Kosambari"];
+        const SIDES_SUBCATS = ["Chatni", "Palya", "Kosambari", "Gojju", "Uppinakayi", "Baji", "Karakali", "Kaayirasa", "Amati"];
 
         const isMainCourseOther = subCategories.includes("Main Course:Other");
         const isSidesOther = subCategories.includes("Sides:Other");
