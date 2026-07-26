@@ -71,6 +71,7 @@ export const FilterBody = ({ filters, onChange }: FilterBodyProps) => (
                   { label: "Hashi", value: "Hashi" },
                   { label: "Sambar", value: "Sambar" },
                   { label: "Saaru", value: "Saaru" },
+                  { label: "Appe Huli", value: "Appe Huli" },
                   { label: "Other", value: "Main Course:Other" },
                 ].map(subItem => (
                   <div key={subItem.value} className="flex gap-4">
@@ -100,6 +101,12 @@ export const FilterBody = ({ filters, onChange }: FilterBodyProps) => (
                   { label: "Chatni", value: "Chatni" },
                   { label: "Palya", value: "Palya" },
                   { label: "Kosambari", value: "Kosambari" },
+                  { label: "Gojju", value: "Gojju" },
+                  { label: "Uppinakayi", value: "Uppinakayi" },
+                  { label: "Baji", value: "Baji" },
+                  { label: "Karakali", value: "Karakali" },
+                  { label: "Kaayirasa", value: "Kaayirasa" },
+                  { label: "Amati", value: "Amati" },
                   { label: "Other", value: "Sides:Other" },
                 ].map(subItem => (
                   <div key={subItem.value} className="flex gap-4">

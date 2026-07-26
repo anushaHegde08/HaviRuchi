@@ -44,7 +44,7 @@ export default function EditRecipePage({
         // parse ingredients back to IngredientFieldProps
         const ingredients: IngredientFieldProps[] = data.ingredients.map(
           (ing: Ingredient, index: number) => {
-            const isStandardUnit = ["cup", "tbsp", "tsp", "g", "kg", "ml", "l", "piece", "whole", "pinch", "sprig", "clove", "leaf", "handful", "inch", "to taste"].includes(ing.unit);
+            const isStandardUnit = ["cup", "tbsp", "tsp", "g", "kg", "ml", "l", "piece", "whole", "pinch", "sprig", "clove", "leaf", "handful", "inch", "bunch", "to taste"].includes(ing.unit);
             return {
               id: index + 1,
               name: ing.name,

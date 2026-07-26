@@ -109,8 +109,8 @@ const Discover = () => {
           recipe.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
           (recipe.subCategory && recipe.subCategory.toLowerCase().includes(searchQuery.toLowerCase()));
 
-        const MAIN_COURSE_SUBCATS = ["Tambuli", "Sasive", "Majjige Huli", "Hashi", "Sambar", "Saaru"];
-        const SIDES_SUBCATS = ["Chatni", "Palya", "Kosambari"];
+        const MAIN_COURSE_SUBCATS = ["Tambuli", "Sasive", "Majjige Huli", "Hashi", "Sambar", "Saaru", "Appe Huli"];
+        const SIDES_SUBCATS = ["Chatni", "Palya", "Kosambari", "Gojju", "Uppinakayi", "Baji", "Karakali", "Kaayirasa", "Amati"];
 
         let categoryMatch = true;
         let difficultyMatch = true;
@@ -207,12 +207,19 @@ const Discover = () => {
               { label: "Hashi", value: "Hashi" },
               { label: "Sambar", value: "Sambar" },
               { label: "Saaru", value: "Saaru" },
+              { label: "Appe Huli", value: "Appe Huli" },
               { label: "Other", value: "Main Course:Other" },
             ]
           : [
               { label: "Chatni", value: "Chatni" },
               { label: "Palya", value: "Palya" },
               { label: "Kosambari", value: "Kosambari" },
+              { label: "Gojju", value: "Gojju" },
+              { label: "Uppinakayi", value: "Uppinakayi" },
+              { label: "Baji", value: "Baji" },
+              { label: "Karakali", value: "Karakali" },
+              { label: "Kaayirasa", value: "Kaayirasa" },
+              { label: "Amati", value: "Amati" },
               { label: "Other", value: "Sides:Other" },
             ];
             
