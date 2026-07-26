@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "insert-batch1": "ts-node --project tsconfig.scripts.json scripts/insert-batch1.ts"
+    "insert-batch4": "ts-node --project tsconfig.scripts.json scripts/insert-batch1.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
