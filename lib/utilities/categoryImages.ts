@@ -5,11 +5,11 @@ export const categoryDefaultImages: Record<string, string> = {
     "https://res.cloudinary.com/damgpjmeb/image/upload/v1782643595/dinner_pjpmbi.png",
   Sides:
     "https://res.cloudinary.com/damgpjmeb/image/upload/v1782643592/lunch_krfewy.png",
-  Snack:
+  Snacks:
     "https://res.cloudinary.com/damgpjmeb/image/upload/v1782643599/snacks_ztbghn.png",
   Sweets:
     "https://res.cloudinary.com/damgpjmeb/image/upload/v1782681010/desserts_alxhlb.png",
-  Beverage:
+  Beverages:
     "https://res.cloudinary.com/damgpjmeb/image/upload/v1782643596/beverages_uyb3d0.png",
 };
 

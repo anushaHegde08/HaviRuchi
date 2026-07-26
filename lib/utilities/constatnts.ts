@@ -3,9 +3,9 @@ const CATEGORIES = [
   "Breakfast",
   "Main Course",
   "Sides",
-  "Snack",
+  "Snacks",
   "Sweets",
-  "Beverage",
+  "Beverages",
 ];
 const DIFFICULTIES = ["Easy", "Medium", "Hard"];
 

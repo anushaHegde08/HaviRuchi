@@ -10,9 +10,9 @@ const categoryColors: Record<string, string> = {
   Breakfast: "bg-amber-50 text-amber-700 border-amber-200",
   "Main Course": "bg-green-50 text-green-700 border-green-200",
   Sides: "bg-blue-50 text-blue-700 border-blue-200",
-  Snack: "bg-orange-50 text-orange-700 border-orange-200",
+  Snacks: "bg-orange-50 text-orange-700 border-orange-200",
   Sweets: "bg-pink-50 text-pink-700 border-pink-200",
-  Beverage: "bg-cyan-50 text-cyan-700 border-cyan-200",
+  Beverages: "bg-cyan-50 text-cyan-700 border-cyan-200",
 };
 
 const difficultyColors: Record<string, string> = {
