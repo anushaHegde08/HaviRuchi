@@ -12,13 +12,13 @@ import { useIsOwner } from "@/hooks/useIsOwner";
 import { useRecipes } from "@/hooks/useRecipes";
 import { getRecipeImage } from "@/lib/utilities/categoryImages";
 import { scaleIngredients } from "@/lib/utilities/helperFunction";
+import { cn } from "@/lib/utils";
 import { RecipeDetail } from "@/types";
 import { HeartIcon, StarIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { use, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function RecipeDetailPage({
   params,
@@ -117,7 +117,7 @@ export default function RecipeDetailPage({
         setSelectedServings(mapped.servings);
         setRatingAverage(data.ratingAverage || 0);
         setRatingCount(data.ratingCount || 0);
-        
+
         fetchRatings();
 
         setError(null);
@@ -190,8 +190,11 @@ export default function RecipeDetailPage({
           ratingCount: data.ratingCount,
         });
       }
-    } catch (err: any) {
-      toast.error(err.message || "Something went wrong");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Something went wrong";
+      toast.error(message);
+      console.error("Failed to rate:", err);
     } finally {
       setIsRating(false);
     }
@@ -239,9 +242,11 @@ export default function RecipeDetailPage({
                         className={cn(
                           "w-5 h-5 md:w-6 md:h-6 cursor-pointer transition-transform hover:scale-110",
                           isRating && "opacity-50 cursor-not-allowed",
-                          (userRating
-                            ? star <= userRating
-                            : star <= Math.round(ratingAverage))
+                          (
+                            userRating
+                              ? star <= userRating
+                              : star <= Math.round(ratingAverage)
+                          )
                             ? "text-yellow-400 fill-yellow-400"
                             : "text-muted-foreground",
                         )}
