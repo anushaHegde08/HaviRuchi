@@ -18,6 +18,9 @@ export interface IRecipe extends Document {
   isFavorite: boolean;
   status: "pending" | "approved" | "rejected";
   reviewNote?: string | null;
+  ratingAverage: number;
+  ratingCount: number;
+  favoritesCount: number;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
 }
@@ -51,6 +54,9 @@ const RecipeSchema = new Schema<IRecipe>(
       default: "pending",
     },
     reviewNote: { type: String, default: null },
+    ratingAverage: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
+    favoritesCount: { type: Number, default: 0 },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
