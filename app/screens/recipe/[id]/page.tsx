@@ -13,7 +13,11 @@ import { useRecipes } from "@/hooks/useRecipes";
 import { getRecipeImage } from "@/lib/utilities/categoryImages";
 import { scaleIngredients } from "@/lib/utilities/helperFunction";
 import { RecipeDetail } from "@/types";
+import { HeartIcon, StarIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 
 export default function RecipeDetailPage({
@@ -34,13 +38,36 @@ export default function RecipeDetailPage({
   const [selectedServings, setSelectedServings] = useState<number>(1);
   const [error, setError] = useState<string | null>(null);
 
+  const [userRating, setUserRating] = useState<number | null>(null);
+  const [ratingAverage, setRatingAverage] = useState<number>(0);
+  const [ratingCount, setRatingCount] = useState<number>(0);
+  const [isRating, setIsRating] = useState(false);
+  const router = useRouter();
+  const { data: session } = useSession();
+
   const fetchRecipeDetail = useCallback(
     async (skipCache = false) => {
+      const fetchRatings = () => {
+        fetch(`/api/recipes/${id}/ratings`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((ratingData) => {
+            if (ratingData) {
+              setUserRating(ratingData.userRating || null);
+              setRatingAverage(ratingData.ratingAverage || 0);
+              setRatingCount(ratingData.ratingCount || 0);
+            }
+          })
+          .catch(console.error);
+      };
+
       if (!skipCache) {
         const cached = recipeDetails[id];
         if (cached) {
           setRecipe(cached);
           setSelectedServings(cached.servings);
+          setRatingAverage(cached.ratingAverage || 0);
+          setRatingCount(cached.ratingCount || 0);
+          fetchRatings();
           setLoading(false);
           return;
         }
@@ -81,10 +108,18 @@ export default function RecipeDetailPage({
             allRecipes.find((r) => r._id === data._id || r.id === data._id)
               ?.isFavorite ?? data.isFavorite,
           createdBy: data.createdBy,
+          favoritesCount: data.favoritesCount,
+          ratingAverage: data.ratingAverage || 0,
+          ratingCount: data.ratingCount || 0,
         };
         cacheRecipeDetail(id, mapped);
         setRecipe(mapped);
         setSelectedServings(mapped.servings);
+        setRatingAverage(data.ratingAverage || 0);
+        setRatingCount(data.ratingCount || 0);
+        
+        fetchRatings();
+
         setError(null);
       } catch (error) {
         setError("Something went wrong");
@@ -108,6 +143,59 @@ export default function RecipeDetailPage({
 
   const isFavorited =
     allRecipes.find((r) => r._id === id || r.id === id)?.isFavorite ?? false;
+
+  const currentFavoritesCount =
+    allRecipes.find((r) => r._id === id || r.id === id)?.favoritesCount ??
+    recipe?.favoritesCount ??
+    0;
+
+  const handleRate = async (value: number) => {
+    if (!session) {
+      toast.error("Please sign in to rate recipes");
+      router.push("/screens/sign-in");
+      return;
+    }
+
+    setIsRating(true);
+    try {
+      const response = await fetch(`/api/recipes/${id}/ratings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Failed to rate");
+
+      setUserRating(data.userRating);
+      setRatingAverage(data.ratingAverage);
+      setRatingCount(data.ratingCount);
+      toast.success(data.message || "Rating saved successfully");
+
+      setAllRecipes((prev) =>
+        prev.map((r) =>
+          r._id === id || r.id === id
+            ? {
+                ...r,
+                ratingAverage: data.ratingAverage,
+                ratingCount: data.ratingCount,
+              }
+            : r,
+        ),
+      );
+      if (recipe) {
+        cacheRecipeDetail(id, {
+          ...recipe,
+          ratingAverage: data.ratingAverage,
+          ratingCount: data.ratingCount,
+        });
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Something went wrong");
+    } finally {
+      setIsRating(false);
+    }
+  };
 
   return (
     <>
@@ -142,6 +230,37 @@ export default function RecipeDetailPage({
                 <p className="whitespace-pre-wrap break-words text-secondary/80 text-sm md:text-base">
                   {recipe.description}
                 </p>
+                <div className="flex items-center gap-4 my-1">
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <StarIcon
+                        key={star}
+                        onClick={() => !isRating && handleRate(star)}
+                        className={cn(
+                          "w-5 h-5 md:w-6 md:h-6 cursor-pointer transition-transform hover:scale-110",
+                          isRating && "opacity-50 cursor-not-allowed",
+                          (userRating
+                            ? star <= userRating
+                            : star <= Math.round(ratingAverage))
+                            ? "text-yellow-400 fill-yellow-400"
+                            : "text-muted-foreground",
+                        )}
+                      />
+                    ))}
+                    <span className="text-sm text-muted-foreground ml-2">
+                      {ratingAverage > 0
+                        ? `${ratingAverage.toFixed(1)} (${ratingCount})`
+                        : "No ratings yet"}
+                    </span>
+                  </div>
+                  {currentFavoritesCount > 0 && (
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <span className="mr-2">•</span>
+                      <HeartIcon className="w-4 h-4 text-red-500 fill-red-500" />
+                      {currentFavoritesCount} likes
+                    </div>
+                  )}
+                </div>
                 <div className="flex flex-col md:flex-row gap-2 md:items-center">
                   <RecipeBadges recipe={recipe} variant="detail" />
                   <ServingsSelector

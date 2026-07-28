@@ -2,7 +2,7 @@
 import { useIsOwner } from "@/hooks/useIsOwner";
 import { cn } from "@/lib/utils";
 import { RecipeItem } from "@/types";
-import { HeartIcon } from "lucide-react";
+import { HeartIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import RecipeActions from "../recipe/RecipeActions";
@@ -89,8 +89,25 @@ const RecipeCard: React.FC<RecipeCardProps> = ({
                   ? `${item.title.slice(0, 18)}...`
                   : item.title}
               </CardTitle>
+              {(!showActions) && (
+                <div className="flex items-center gap-2 text-[10px] md:text-xs text-muted-foreground mt-1">
+                  {(item.ratingAverage ?? 0) > 0 && (
+                    <span className="flex items-center">
+                      <StarIcon className="w-3 h-3 md:w-4 md:h-4 mr-1 text-yellow-400 fill-yellow-400" />
+                      {item.ratingAverage?.toFixed(1)} ({item.ratingCount})
+                    </span>
+                  )}
+                  {(item.favoritesCount ?? 0) > 0 && (
+                    <span className="flex items-center">
+                      {(item.ratingAverage ?? 0) > 0 && <span className="mr-2">•</span>}
+                      <HeartIcon className="w-3 h-3 md:w-4 md:h-4 mr-1 text-red-500 fill-red-500" />
+                      {item.favoritesCount}
+                    </span>
+                  )}
+                </div>
+              )}
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="p-0 mt-1 md:mt-2">
               <CardDescription className="text-xs md:text-xl text-secondary/70 line-clamp-2 md:line-clamp-3 break-words whitespace-pre-wrap">
                 {item.description}
               </CardDescription>
