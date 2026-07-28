@@ -12,6 +12,9 @@ export interface RecipeItem {
   isFavorite: boolean;
   status?: "pending" | "approved" | "rejected";
   reviewNote?: string;
+  ratingAverage?: number;
+  ratingCount?: number;
+  favoritesCount?: number;
   createdBy?: {
     _id: string;
     name: string;
