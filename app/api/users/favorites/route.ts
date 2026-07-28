@@ -90,6 +90,12 @@ export async function POST(req: Request) {
 
     await user.save();
 
+    if (isFavorited) {
+      await Recipe.findByIdAndUpdate(recipeId, { $inc: { favoritesCount: -1 } });
+    } else {
+      await Recipe.findByIdAndUpdate(recipeId, { $inc: { favoritesCount: 1 } });
+    }
+
     return NextResponse.json({
       isFavorited: !isFavorited,
       message: isFavorited ? "Removed from favorites" : "Added to favorites",

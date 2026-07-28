@@ -37,13 +37,39 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
 
   const toggleFavorite = (id: string) => {
     setAllRecipes((prev) =>
-      prev.map((item) =>
-        item._id.toString() === id.toString() ||
-        item.id?.toString() === id.toString()
-          ? { ...item, isFavorite: !item.isFavorite }
-          : item,
-      ),
+      prev.map((item) => {
+        if (
+          item._id.toString() === id.toString() ||
+          item.id?.toString() === id.toString()
+        ) {
+          const wasFavorite = item.isFavorite;
+          const newCount = Math.max(
+            0,
+            (item.favoritesCount || 0) + (wasFavorite ? -1 : 1),
+          );
+          return {
+            ...item,
+            isFavorite: !wasFavorite,
+            favoritesCount: newCount,
+          };
+        }
+        return item;
+      }),
     );
+
+    setRecipeDetails((prev) => {
+      const detail = prev[id];
+      if (!detail) return prev;
+      const wasFavorite = detail.isFavorite;
+      const newCount = Math.max(
+        0,
+        (detail.favoritesCount || 0) + (wasFavorite ? -1 : 1),
+      );
+      return {
+        ...prev,
+        [id]: { ...detail, isFavorite: !wasFavorite, favoritesCount: newCount },
+      };
+    });
   };
 
   return (
