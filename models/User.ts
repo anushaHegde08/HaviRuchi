@@ -9,6 +9,7 @@ export interface IUser extends Document {
   provider: "credentials" | "google";
   role: "user" | "admin";
   favorites: mongoose.Types.ObjectId[];
+  notificationsEnabled: boolean;
   createdAt: Date;
   isVerified: boolean;
   emailVerifyToken: string;
@@ -40,6 +41,7 @@ const UserSchema = new Schema<IUser>(
         ref: "Recipe",
       },
     ],
+    notificationsEnabled: { type: Boolean, default: true },
     isVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String },
     emailVerifyTokenExpiry: { type: Date },
@@ -48,6 +50,18 @@ const UserSchema = new Schema<IUser>(
   },
   { timestamps: true },
 );
+
+UserSchema.pre("findOneAndDelete", async function (next) {
+  const userId = this.getQuery()["_id"];
+  if (userId) {
+    const Notification = mongoose.models.Notification || mongoose.model("Notification");
+    // Delete notifications where this user is the actor OR the recipient
+    await Notification.deleteMany({
+      $or: [{ actor: userId }, { recipient: userId }]
+    });
+  }
+  next();
+});
 
 export default mongoose.models.User ||
   mongoose.model<IUser>("User", UserSchema);

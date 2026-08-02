@@ -52,6 +52,7 @@ export const authOptions: AuthOptions = {
           email: user.email,
           image: user.image,
           role: user.role,
+          notificationsEnabled: user.notificationsEnabled ?? true,
         };
       },
     }),
@@ -101,6 +102,7 @@ export const authOptions: AuthOptions = {
           session.user.email = dbUser.email ?? session.user.email ?? "";
           session.user.image = dbUser.image ?? session.user.image ?? undefined;
           session.user.role = dbUser.role ?? "user";
+          session.user.notificationsEnabled = dbUser.notificationsEnabled ?? true;
         }
       }
       return session;
@@ -115,12 +117,14 @@ export const authOptions: AuthOptions = {
         token.name = user.name;
         token.picture = user.image as string | null | undefined;
         token.role = user.role;
+        token.notificationsEnabled = user.notificationsEnabled;
       }
 
       // handle manual session updates from the client
       if (trigger === "update" && session) {
         if (session.image !== undefined) token.picture = session.image;
         if (session.name !== undefined) token.name = session.name;
+        if (session.notificationsEnabled !== undefined) token.notificationsEnabled = session.notificationsEnabled;
       }
 
       return token;

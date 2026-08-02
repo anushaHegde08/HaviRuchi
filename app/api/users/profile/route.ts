@@ -27,6 +27,11 @@ export async function GET() {
       email: user.email,
       image: user.image,
       phone: user.phone,
+      notificationsEnabled: user.notificationsEnabled ?? true,
+    }, {
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
     });
   } catch (error) {
     console.error("Get profile error:", error);

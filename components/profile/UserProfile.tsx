@@ -16,6 +16,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +46,7 @@ import {
   Phone,
   X,
   ClipboardCheck,
+  Bell,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import dynamic from "next/dynamic";
@@ -81,6 +83,7 @@ const UserProfile = () => {
   const [profileData, setProfileData] = useState({
     image: "",
     phone: "",
+    notificationsEnabled: true,
   });
 
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -98,11 +101,18 @@ const UserProfile = () => {
     if (status === "loading" || !session?.user?.email) return;
     if (initializedUser.current === session.user.email) return;
     initializedUser.current = session.user.email;
+    
+    // Sync immediately from session to avoid flicker before fetch completes
+    setProfileData((prev) => ({
+      ...prev,
+      notificationsEnabled: session.user.notificationsEnabled ?? prev.notificationsEnabled,
+    }));
+
     const fetchProfileData = async () => {
       try {
         const [countResponse, profileResponse] = await Promise.all([
-          fetch("/api/recipes/my-recipes?countOnly=true"),
-          fetch("/api/users/profile"),
+          fetch("/api/recipes/my-recipes?countOnly=true", { cache: "no-store" }),
+          fetch("/api/users/profile", { cache: "no-store" }),
         ]);
 
         const countData = await countResponse.json();
@@ -111,10 +121,13 @@ const UserProfile = () => {
         }
 
         const profileResult = await profileResponse.json();
+        console.log("ACTUAL PROFILE RESULT FETCHED:", profileResult);
         if (profileResponse.ok) {
+          console.log("Setting notificationsEnabled to:", profileResult.notificationsEnabled ?? true);
           setProfileData({
             image: profileResult.image || "",
             phone: profileResult.phone || "",
+            notificationsEnabled: profileResult.notificationsEnabled ?? session.user.notificationsEnabled ?? true,
           });
           setPhone(profileResult.phone || "");
         }
@@ -221,6 +234,27 @@ const UserProfile = () => {
     }
   };
 
+  const handleToggleNotifications = async (checked: boolean) => {
+    setProfileData((prev) => ({ ...prev, notificationsEnabled: checked }));
+    try {
+      const res = await fetch("/api/users/notification-settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notificationsEnabled: checked }),
+      });
+      if (!res.ok) {
+        throw new Error("Failed to update notification settings");
+      }
+      await updateSession({ notificationsEnabled: checked });
+      toast.success(checked ? "Notifications enabled" : "Notifications disabled");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to update notification settings");
+      // Revert on failure
+      setProfileData((prev) => ({ ...prev, notificationsEnabled: !checked }));
+    }
+  };
+
   const handleSavePhone = async () => {
     if (!phoneInput.trim()) return;
     try {
@@ -314,7 +348,7 @@ const UserProfile = () => {
 
   return (
     <>
-      {loading || status === "loading" ? (
+      {loading || (status === "loading" && !session) ? (
         <LoadingScreen />
       ) : (
         <div className="min-h-screen bg-background px-4 py-6 md:py-12">
@@ -485,6 +519,30 @@ const UserProfile = () => {
                       </span>
                     )}
                   </div>
+                </div>
+              </Card>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase text-muted-foreground tracking-widest">
+                Preferences
+              </span>
+              <Card>
+                <div className="flex items-center justify-between p-4 cursor-pointer" onClick={() => handleToggleNotifications(!profileData.notificationsEnabled)}>
+                  <div className="flex items-center gap-4">
+                    <div className="bg-primary/10 rounded-full p-2 shrink-0">
+                      <Bell className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">In-App Notifications</span>
+                      <span className="text-xs text-muted-foreground">Receive updates for ratings and comments</span>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={profileData.notificationsEnabled} 
+                    onCheckedChange={(checked) => handleToggleNotifications(checked as boolean)}
+                    onClick={(e) => e.stopPropagation()}
+                  />
                 </div>
               </Card>
             </div>
