@@ -40,3 +40,20 @@ export interface RecipeDetail extends RecipeItem {
   ingredients: Ingredient[];
   instructions: string[];
 }
+
+export interface CommentUser {
+  _id: string;
+  name: string;
+  image?: string;
+}
+
+export interface RecipeComment {
+  _id: string;
+  user: CommentUser;
+  recipe: string;
+  text: string;
+  parentComment: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+

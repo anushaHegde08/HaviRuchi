@@ -17,27 +17,16 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { RecipeComment } from "@/types";
 
-interface CommentUser {
-  _id: string;
-  name: string;
-  image?: string;
-}
 
-export interface IComment {
-  _id: string;
-  user: CommentUser;
-  text: string;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export function RecipeComments({ recipeId }: { recipeId: string }) {
   const { data: session } = useSession();
   const router = useRouter();
   const { updateCommentCount } = useGlobalContext();
 
-  const [comments, setComments] = useState<IComment[]>([]);
+  const [comments, setComments] = useState<RecipeComment[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,8 +73,8 @@ export function RecipeComments({ recipeId }: { recipeId: string }) {
       updateCommentCount(recipeId, 1);
       setText("");
       toast.success("Comment added!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to add comment");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to add comment");
     } finally {
       setIsSubmitting(false);
     }
@@ -109,8 +98,8 @@ export function RecipeComments({ recipeId }: { recipeId: string }) {
       setComments(comments.map((c) => (c._id === commentId ? data : c)));
       setEditingId(null);
       toast.success("Comment updated!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update comment");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update comment");
     }
   };
 
@@ -128,8 +117,8 @@ export function RecipeComments({ recipeId }: { recipeId: string }) {
       setComments(comments.filter((c) => c._id !== deleteId));
       updateCommentCount(recipeId, -1);
       toast.success("Comment deleted");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete comment");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete comment");
     } finally {
       setDeleteId(null);
     }
@@ -168,7 +157,7 @@ export function RecipeComments({ recipeId }: { recipeId: string }) {
       <div className="flex flex-col gap-2">
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
           onClick={() => handleAuthRedirect()}
           placeholder="Add a comment..."
           className="w-full min-h-[100px] p-3 rounded-md border border-input bg-transparent text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -243,7 +232,7 @@ export function RecipeComments({ recipeId }: { recipeId: string }) {
                 <div className="flex flex-col gap-2 mt-2">
                   <textarea
                     value={editText}
-                    onChange={(e) => setEditText(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditText(e.target.value)}
                     className="w-full min-h-[80px] p-2 rounded-md border border-input text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <div className="flex justify-between items-center">
