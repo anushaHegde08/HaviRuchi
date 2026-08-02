@@ -25,6 +25,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { useGlobalContext } from "@/context";
+import { NotificationBell } from "./NotificationBell";
 
 interface NavItem {
   name: string;
@@ -147,6 +148,7 @@ const NavLinks = ({
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { status } = useSession();
 
   const hideNavItemsPaths = [
     "/screens/sign-in",
@@ -171,7 +173,9 @@ export function Navbar() {
             />
           </Link>
           {!hideNavItems && (
-            <>
+            <div className="flex items-center gap-4">
+              {status === "authenticated" && <NotificationBell />}
+              
               <nav className="hidden lg:flex items-center gap-8">
                 <NavLinks className="flex items-center gap-1 text-sm font-medium" />
               </nav>
@@ -198,7 +202,7 @@ export function Navbar() {
                   </SheetContent>
                 </Sheet>
               </div>
-            </>
+            </div>
           )}
         </div>
       </header>

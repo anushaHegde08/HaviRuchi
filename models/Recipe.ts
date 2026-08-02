@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import Notification from "./Notification";
 
 export interface IRecipe extends Document {
   title: string;
@@ -71,6 +72,13 @@ const RecipeSchema = new Schema<IRecipe>(
 if (process.env.NODE_ENV !== "production") {
   delete mongoose.models.Recipe;
 }
+
+RecipeSchema.pre("findOneAndDelete", async function () {
+  const recipeId = this.getQuery()["_id"];
+  if (recipeId) {
+    await Notification.deleteMany({ recipe: recipeId });
+  }
+});
 
 export default mongoose.models.Recipe ||
   mongoose.model<IRecipe>("Recipe", RecipeSchema);

@@ -8,11 +8,13 @@ declare module "next-auth" {
       email: string;
       image?: string;
       role: "user" | "admin";
+      notificationsEnabled?: boolean;
     };
   }
 
   interface User {
     role: "user" | "admin";
+    notificationsEnabled?: boolean;
   }
 }
 

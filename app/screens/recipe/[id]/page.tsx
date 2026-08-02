@@ -138,6 +138,18 @@ export default function RecipeDetailPage({
     void fetchRecipeDetail();
   }, [fetchRecipeDetail]);
 
+  useEffect(() => {
+    if (!loading && typeof window !== "undefined" && window.location.hash) {
+      const hashId = window.location.hash.substring(1);
+      setTimeout(() => {
+        const el = document.getElementById(hashId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
+    }
+  }, [loading]);
+
   const isOwner = useIsOwner(
     recipe ?? allRecipes.find((r) => r._id === id || r.id === id),
   );
@@ -149,6 +161,18 @@ export default function RecipeDetailPage({
     allRecipes.find((r) => r._id === id || r.id === id)?.favoritesCount ??
     recipe?.favoritesCount ??
     0;
+
+  const currentCommentCount =
+    allRecipes.find((r) => r._id === id || r.id === id)?.commentCount ??
+    recipe?.commentCount ??
+    0;
+
+  const handleScrollToReview = () => {
+    const el = document.getElementById("rate-and-review");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const handleRate = async (value: number) => {
     if (!session) {
@@ -231,8 +255,12 @@ export default function RecipeDetailPage({
                     className="flex-row"
                   />
                 </div>
-                <a href="#rate-and-review" className="flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground mt-2 mb-2 hover:text-foreground transition-colors cursor-pointer w-fit">
-                  {(ratingAverage ?? 0) > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleScrollToReview}
+                  className="flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground mt-2 mb-2 hover:text-foreground transition-colors cursor-pointer w-fit text-left"
+                >
+                  {(ratingCount ?? 0) > 0 ? (
                     <span className="flex items-center">
                       <StarIcon className="w-4 h-4 mr-1 text-yellow-400 fill-yellow-400" />
                       {ratingAverage?.toFixed(1)} ({ratingCount})
@@ -250,11 +278,11 @@ export default function RecipeDetailPage({
                       {currentFavoritesCount}
                     </span>
                   )}
-                  {(recipe.commentCount ?? 0) > 0 ? (
+                  {(currentCommentCount ?? 0) > 0 ? (
                     <span className="flex items-center">
                       <span className="mr-2">•</span>
                       <MessageCircleIcon className="w-4 h-4 mr-1 text-blue-500 fill-blue-500" />
-                      {recipe.commentCount}
+                      {currentCommentCount}
                     </span>
                   ) : (
                     <span className="flex items-center">
@@ -263,7 +291,7 @@ export default function RecipeDetailPage({
                       No comments yet — Comment now
                     </span>
                   )}
-                </a>
+                </button>
                 <p className="whitespace-pre-wrap break-words text-secondary/80 text-sm md:text-base mt-2">
                   {recipe.description}
                 </p>
@@ -307,7 +335,15 @@ export default function RecipeDetailPage({
               <div id="rate-and-review" className="flex flex-col gap-4 mt-2">
                 <h3 className="text-2xl font-semibold">Rate & Review</h3>
                 <div className="flex flex-col gap-2">
-                  <h4 className="text-lg font-medium">Rate this recipe</h4>
+                  <div className="flex items-center gap-3">
+                    <h4 className="text-lg font-medium">Rate this recipe</h4>
+                    {(ratingCount ?? 0) > 0 && (
+                      <span className="text-sm text-muted-foreground flex items-center">
+                        <StarIcon className="w-4 h-4 mr-1 text-yellow-400 fill-yellow-400" />
+                        {ratingAverage?.toFixed(1)} ({ratingCount})
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-4 my-1">
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (

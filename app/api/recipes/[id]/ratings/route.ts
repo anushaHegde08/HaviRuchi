@@ -93,12 +93,27 @@ export async function POST(
       return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
     }
 
+    const existingRating = await Rating.findOne({ recipe: id, user: user._id }).lean();
+
     // Upsert rating
     await Rating.findOneAndUpdate(
       { recipe: id, user: user._id },
       { value: parsed.data.value },
       { upsert: true, returnDocument: 'after' },
     );
+
+    if (!existingRating && recipeExists.createdBy.toString() !== user._id.toString()) {
+      const recipeOwner = await User.findById(recipeExists.createdBy).select("notificationsEnabled").lean();
+      if (recipeOwner?.notificationsEnabled !== false) {
+        const Notification = (await import("@/models/Notification")).default;
+        await Notification.create({
+          recipient: recipeExists.createdBy,
+          actor: user._id,
+          type: 'rating',
+          recipe: id,
+        });
+      }
+    }
 
     // Aggregate to update Recipe
     const stats = await Rating.aggregate([

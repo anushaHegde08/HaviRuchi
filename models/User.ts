@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import Notification from "./Notification";
 
 export interface IUser extends Document {
   name: string;
@@ -9,6 +10,7 @@ export interface IUser extends Document {
   provider: "credentials" | "google";
   role: "user" | "admin";
   favorites: mongoose.Types.ObjectId[];
+  notificationsEnabled: boolean;
   createdAt: Date;
   isVerified: boolean;
   emailVerifyToken: string;
@@ -40,6 +42,7 @@ const UserSchema = new Schema<IUser>(
         ref: "Recipe",
       },
     ],
+    notificationsEnabled: { type: Boolean, default: true },
     isVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String },
     emailVerifyTokenExpiry: { type: Date },
@@ -48,6 +51,16 @@ const UserSchema = new Schema<IUser>(
   },
   { timestamps: true },
 );
+
+UserSchema.pre("findOneAndDelete", async function () {
+  const userId = this.getQuery()["_id"];
+  if (userId) {
+    // Delete notifications where this user is the actor OR the recipient
+    await Notification.deleteMany({
+      $or: [{ actor: userId }, { recipient: userId }]
+    });
+  }
+});
 
 export default mongoose.models.User ||
   mongoose.model<IUser>("User", UserSchema);
