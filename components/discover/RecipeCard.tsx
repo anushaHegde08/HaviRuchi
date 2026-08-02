@@ -2,7 +2,7 @@
 import { useIsOwner } from "@/hooks/useIsOwner";
 import { cn } from "@/lib/utils";
 import { RecipeItem } from "@/types";
-import { HeartIcon, StarIcon } from "lucide-react";
+import { HeartIcon, StarIcon, MessageCircleIcon } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import RecipeActions from "../recipe/RecipeActions";
@@ -45,7 +45,7 @@ const RecipeCard: React.FC<RecipeCardProps> = ({
       className="relative overflow-visible grid grid-cols-6 gap-2 cursor-pointer transition-all duration-200 hover:shadow-[0_8px_25px_rgba(239,99,81,0.18)] hover:-translate-y-0.5 hover:scale-[1.015] hover:bg-primary/[0.03]"
       onClick={() => onClickRecipeCard(item._id)}
     >
-      <div className="relative col-span-2 h-[100px] overflow-hidden rounded-s-xl md:h-[190px]">
+      <div className="relative col-span-2 h-full min-h-[100px] w-full overflow-hidden rounded-s-xl">
         <Image
           src={item.image}
           alt={item.title}
@@ -84,10 +84,8 @@ const RecipeCard: React.FC<RecipeCardProps> = ({
             className={cn("min-w-0", showActions ? "col-span-5" : "col-span-6")}
           >
             <CardHeader className="p-0">
-              <CardTitle className="text-sm md:text-2xl lg:text-2xl truncate flex items-center gap-2">
-                {item.title.length > 20
-                  ? `${item.title.slice(0, 18)}...`
-                  : item.title}
+              <CardTitle className="text-sm md:text-2xl lg:text-2xl line-clamp-1">
+                {item.title}
               </CardTitle>
               {(!showActions) && (
                 <div className="flex items-center gap-2 text-[10px] md:text-xs text-muted-foreground mt-1">
@@ -104,15 +102,24 @@ const RecipeCard: React.FC<RecipeCardProps> = ({
                       {item.favoritesCount}
                     </span>
                   )}
+                  {(item.commentCount ?? 0) > 0 && (
+                    <span className="flex items-center">
+                      {((item.ratingAverage ?? 0) > 0 || (item.favoritesCount ?? 0) > 0) && (
+                        <span className="mr-2 ml-2">•</span>
+                      )}
+                      <MessageCircleIcon className="w-3 h-3 md:w-4 md:h-4 mr-1 text-blue-500" />
+                      {item.commentCount}
+                    </span>
+                  )}
                 </div>
               )}
             </CardHeader>
             <CardContent className="p-0 mt-1 md:mt-2">
-              <CardDescription className="text-xs md:text-xl text-secondary/70 line-clamp-2 md:line-clamp-3 break-words whitespace-pre-wrap">
+              <CardDescription className="text-xs md:text-xl text-secondary/70 line-clamp-2 break-words">
                 {item.description}
               </CardDescription>
               {!showActions && item.createdBy?.name && (
-                <p className="text-[10px] md:text-sm text-muted-foreground mt-1">
+                <p className="text-[10px] md:text-sm text-muted-foreground mt-1 line-clamp-1">
                   by {item.createdBy.name}
                 </p>
               )}

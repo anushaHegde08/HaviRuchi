@@ -15,6 +15,7 @@ export interface RecipeItem {
   ratingAverage?: number;
   ratingCount?: number;
   favoritesCount?: number;
+  commentCount?: number;
   createdBy?: {
     _id: string;
     name: string;
