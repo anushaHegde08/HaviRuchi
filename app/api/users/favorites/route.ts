@@ -94,6 +94,20 @@ export async function POST(req: Request) {
       await Recipe.findByIdAndUpdate(recipeId, { $inc: { favoritesCount: -1 } });
     } else {
       await Recipe.findByIdAndUpdate(recipeId, { $inc: { favoritesCount: 1 } });
+      
+      // Create notification
+      if (recipeExists.createdBy.toString() !== user._id.toString()) {
+        const recipeOwner = await User.findById(recipeExists.createdBy).select("notificationsEnabled").lean();
+        if (recipeOwner?.notificationsEnabled !== false) {
+          const Notification = (await import("@/models/Notification")).default;
+          await Notification.create({
+            recipient: recipeExists.createdBy,
+            actor: user._id,
+            type: 'favorite',
+            recipe: recipeId,
+          });
+        }
+      }
     }
 
     return NextResponse.json({

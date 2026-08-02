@@ -81,6 +81,20 @@ export async function POST(
       text: parsed.data.text,
     });
 
+    if (recipeExists.createdBy.toString() !== user._id.toString()) {
+      const recipeOwner = await User.findById(recipeExists.createdBy).select("notificationsEnabled").lean();
+      if (recipeOwner?.notificationsEnabled !== false) {
+        const Notification = (await import("@/models/Notification")).default;
+        await Notification.create({
+          recipient: recipeExists.createdBy,
+          actor: user._id,
+          type: 'comment',
+          recipe: id,
+          comment: newComment._id,
+        });
+      }
+    }
+
     await Recipe.findByIdAndUpdate(id, { $inc: { commentCount: 1 } });
 
     const populatedComment = await Comment.findById(newComment._id)
