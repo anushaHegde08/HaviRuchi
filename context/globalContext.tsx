@@ -16,6 +16,7 @@ export interface GlobalContextType {
   favoritesFetched: boolean;
   setFavoritesFetched: (value: boolean) => void;
   toggleFavorite: (id: string) => void;
+  updateCommentCount: (id: string, delta: number) => void;
   recipeDetails: Record<string, RecipeDetail>;
   cacheRecipeDetail: (id: string, recipe: RecipeDetail) => void;
   invalidateRecipeDetail: (id: string) => void;

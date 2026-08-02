@@ -5,6 +5,7 @@ import RecipeActions from "@/components/recipe/RecipeActions";
 import { RecipeBadges } from "@/components/recipe/RecipeBadges";
 import { RecipeImage } from "@/components/recipe/RecipeImage";
 import { RecipeIngredients } from "@/components/recipe/RecipeIngredients";
+import { RecipeComments } from "@/components/recipe/RecipeComments";
 import { RecipeInstructions } from "@/components/recipe/RecipeInstructions";
 import { ServingsSelector } from "@/components/recipe/ServingsSelector";
 import { useGlobalContext } from "@/context";
@@ -14,7 +15,7 @@ import { getRecipeImage } from "@/lib/utilities/categoryImages";
 import { scaleIngredients } from "@/lib/utilities/helperFunction";
 import { cn } from "@/lib/utils";
 import { RecipeDetail } from "@/types";
-import { HeartIcon, StarIcon } from "lucide-react";
+import { HeartIcon, StarIcon, MessageCircleIcon, Utensils } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { use, useCallback, useEffect, useRef, useState } from "react";
@@ -230,42 +231,42 @@ export default function RecipeDetailPage({
                     className="flex-row"
                   />
                 </div>
-                <p className="whitespace-pre-wrap break-words text-secondary/80 text-sm md:text-base">
+                <a href="#rate-and-review" className="flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground mt-2 mb-2 hover:text-foreground transition-colors cursor-pointer w-fit">
+                  {(ratingAverage ?? 0) > 0 ? (
+                    <span className="flex items-center">
+                      <StarIcon className="w-4 h-4 mr-1 text-yellow-400 fill-yellow-400" />
+                      {ratingAverage?.toFixed(1)} ({ratingCount})
+                    </span>
+                  ) : (
+                    <span className="flex items-center">
+                      <StarIcon className="w-4 h-4 mr-1 text-muted-foreground" />
+                      No ratings yet — Rate now
+                    </span>
+                  )}
+                  {(currentFavoritesCount ?? 0) > 0 && (
+                    <span className="flex items-center">
+                      <span className="mr-2">•</span>
+                      <HeartIcon className="w-4 h-4 mr-1 text-red-500 fill-red-500" />
+                      {currentFavoritesCount}
+                    </span>
+                  )}
+                  {(recipe.commentCount ?? 0) > 0 ? (
+                    <span className="flex items-center">
+                      <span className="mr-2">•</span>
+                      <MessageCircleIcon className="w-4 h-4 mr-1 text-blue-500 fill-blue-500" />
+                      {recipe.commentCount}
+                    </span>
+                  ) : (
+                    <span className="flex items-center">
+                      <span className="mr-2">•</span>
+                      <MessageCircleIcon className="w-4 h-4 mr-1 text-muted-foreground" />
+                      No comments yet — Comment now
+                    </span>
+                  )}
+                </a>
+                <p className="whitespace-pre-wrap break-words text-secondary/80 text-sm md:text-base mt-2">
                   {recipe.description}
                 </p>
-                <div className="flex items-center gap-4 my-1">
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <StarIcon
-                        key={star}
-                        onClick={() => !isRating && handleRate(star)}
-                        className={cn(
-                          "w-5 h-5 md:w-6 md:h-6 cursor-pointer transition-transform hover:scale-110",
-                          isRating && "opacity-50 cursor-not-allowed",
-                          (
-                            userRating
-                              ? star <= userRating
-                              : star <= Math.round(ratingAverage)
-                          )
-                            ? "text-yellow-400 fill-yellow-400"
-                            : "text-muted-foreground",
-                        )}
-                      />
-                    ))}
-                    <span className="text-sm text-muted-foreground ml-2">
-                      {ratingAverage > 0
-                        ? `${ratingAverage.toFixed(1)} (${ratingCount})`
-                        : "No ratings yet"}
-                    </span>
-                  </div>
-                  {currentFavoritesCount > 0 && (
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <span className="mr-2">•</span>
-                      <HeartIcon className="w-4 h-4 text-red-500 fill-red-500" />
-                      {currentFavoritesCount} likes
-                    </div>
-                  )}
-                </div>
                 <div className="flex flex-col md:flex-row gap-2 md:items-center">
                   <RecipeBadges recipe={recipe} variant="detail" />
                   <ServingsSelector
@@ -297,6 +298,37 @@ export default function RecipeDetailPage({
               </div>
               <hr />
               <RecipeInstructions instructions={recipe.instructions} />
+              
+              <div className="flex items-center my-6">
+                <hr className="flex-grow border-border" />
+                <Utensils className="mx-4 text-muted-foreground w-4 h-4 opacity-50" />
+                <hr className="flex-grow border-border" />
+              </div>
+              <div id="rate-and-review" className="flex flex-col gap-4 mt-2">
+                <h3 className="text-2xl font-semibold">Rate & Review</h3>
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-lg font-medium">Rate this recipe</h4>
+                  <div className="flex items-center gap-4 my-1">
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <StarIcon
+                          key={star}
+                          onClick={() => !isRating && handleRate(star)}
+                          className={cn(
+                            "w-5 h-5 md:w-6 md:h-6 cursor-pointer transition-transform hover:scale-110",
+                            isRating && "opacity-50 cursor-not-allowed",
+                            userRating !== null && star <= userRating
+                              ? "text-yellow-400 fill-yellow-400"
+                              : "text-muted-foreground",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <RecipeComments recipeId={recipe._id} />
             </div>
           </div>
         </div>

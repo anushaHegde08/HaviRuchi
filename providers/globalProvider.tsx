@@ -72,6 +72,34 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const updateCommentCount = (id: string, delta: number) => {
+    setAllRecipes((prev) =>
+      prev.map((item) => {
+        if (
+          item._id.toString() === id.toString() ||
+          item.id?.toString() === id.toString()
+        ) {
+          const newCount = Math.max(0, (item.commentCount || 0) + delta);
+          return {
+            ...item,
+            commentCount: newCount,
+          };
+        }
+        return item;
+      }),
+    );
+
+    setRecipeDetails((prev) => {
+      const detail = prev[id];
+      if (!detail) return prev;
+      const newCount = Math.max(0, (detail.commentCount || 0) + delta);
+      return {
+        ...prev,
+        [id]: { ...detail, commentCount: newCount },
+      };
+    });
+  };
+
   return (
     <GlobalContext.Provider
       value={{
@@ -86,6 +114,7 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
         favoritesFetched,
         setFavoritesFetched,
         toggleFavorite,
+        updateCommentCount,
         recipeDetails,
         cacheRecipeDetail,
         invalidateRecipeDetail,

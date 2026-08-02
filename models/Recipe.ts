@@ -21,6 +21,7 @@ export interface IRecipe extends Document {
   ratingAverage: number;
   ratingCount: number;
   favoritesCount: number;
+  commentCount: number;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
 }
@@ -57,6 +58,7 @@ const RecipeSchema = new Schema<IRecipe>(
     ratingAverage: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
     favoritesCount: { type: Number, default: 0 },
+    commentCount: { type: Number, default: 0 },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",

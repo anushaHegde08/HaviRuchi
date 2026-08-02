@@ -264,7 +264,7 @@ export async function GET(req: Request) {
 
     const recipes = await Recipe.find(query)
       .select(
-        "_id title description image category subCategory difficulty timeNeeded servings isFavorite status createdBy ratingAverage ratingCount favoritesCount",
+        "_id title description image category subCategory difficulty timeNeeded servings isFavorite status createdBy ratingAverage ratingCount favoritesCount commentCount",
       )
       .populate("createdBy", "name email")
       .sort({ createdAt: -1 })
