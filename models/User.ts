@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import Notification from "./Notification";
 
 export interface IUser extends Document {
   name: string;
@@ -51,16 +52,14 @@ const UserSchema = new Schema<IUser>(
   { timestamps: true },
 );
 
-UserSchema.pre("findOneAndDelete", async function (next) {
+UserSchema.pre("findOneAndDelete", async function () {
   const userId = this.getQuery()["_id"];
   if (userId) {
-    const Notification = mongoose.models.Notification || mongoose.model("Notification");
     // Delete notifications where this user is the actor OR the recipient
     await Notification.deleteMany({
       $or: [{ actor: userId }, { recipient: userId }]
     });
   }
-  next();
 });
 
 export default mongoose.models.User ||

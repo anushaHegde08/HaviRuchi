@@ -139,7 +139,7 @@ const UserProfile = () => {
     };
 
     void fetchProfileData();
-  }, [session?.user?.email, status, setLoading]);
+  }, [session?.user?.email, session?.user?.notificationsEnabled, status, setLoading]);
 
   const currentImage =
     profileData.image || preview || session?.user?.image || undefined;
